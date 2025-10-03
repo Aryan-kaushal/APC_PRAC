@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>23CS007 - Advanced Programming Concepts Exam Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Chosen Palette: Academic Blue & Slate -->
+    <!-- Application Structure Plan: The application is structured as a single-page application (SPA) with a persistent sidebar for navigation and a main content area. This design was chosen for its intuitive user experience, allowing a student to easily jump between topics without page reloads, which is crucial for efficient studying and revision. The initial view is a dashboard that provides a high-level overview of the syllabus weightage and key topics, orienting the user immediately. Each syllabus topic is a self-contained module that can be viewed in any order, supporting both linear learning and targeted revision. The final section is a dedicated 'Practice Zone' with interactive toggles for answers, promoting active recall and self-assessment. This non-linear, modular, and interactive structure is superior to a static document for exam preparation. -->
+    <!-- Visualization & Content Choices: 
+        1. Syllabus Weightage -> Goal: Inform -> Viz: Doughnut Chart (Chart.js) -> Interaction: Hover to see details -> Justification: Provides an immediate visual summary of exam focus areas. A doughnut chart is clean and effective for showing proportional data.
+        2. Architectural Concepts (MVC, JMM, DI) -> Goal: Organize/Explain -> Viz: Styled HTML/CSS Flexbox Diagrams -> Interaction: Static Visual -> Justification: These custom diagrams break down complex architectures into simple, understandable blocks and flows without relying on external images or SVG, making the guide self-contained and fast-loading.
+        3. MCQ Practice -> Goal: Test Knowledge -> Presentation: List with interactive answer toggles -> Interaction: Click button to reveal answer -> Justification: This promotes active learning. Instead of passively reading answers, the user must commit to a choice before revealing the correct one and its explanation, enhancing memory retention.
+        4. Code Examples -> Goal: Demonstrate -> Presentation: Styled `<pre><code>` blocks -> Interaction: Static -> Justification: Clear, readable code blocks are essential for understanding implementation details. Consistent styling aids readability.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-sidebar: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #eff6ff;
+            --border-color: #e2e8f0;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        .sidebar-link {
+            transition: all 0.2s ease-in-out;
+        }
+        .sidebar-link.active, .sidebar-link:hover {
+            background-color: var(--accent-secondary);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .code-block {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+        }
+        .key-points {
+            background-color: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem;
+            border-radius: 0.25rem;
+        }
+        .diagram {
+            background-color: #f1f5f9;
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .diagram-box {
+            border: 2px solid #93c5fd;
+            background-color: #dbeafe;
+            padding: 0.75rem;
+            border-radius: 0.375rem;
+            text-align: center;
+            font-weight: 500;
+        }
+        .diagram-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #60a5fa;
+            margin: 0 0.5rem;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="flex h-screen bg-gray-100">
+        <!-- Sidebar -->
+        <aside class="w-64 flex-shrink-0 bg-white border-r border-gray-200 hidden md:block">
+            <div class="p-4 border-b">
+                <h1 class="text-xl font-bold text-blue-600">23CS007 Prep Guide</h1>
+                <p class="text-sm text-gray-500">End-Term Exam</p>
+            </div>
+            <nav id="sidebar-nav" class="p-4 space-y-2 text-sm">
+                <a href="#dashboard" class="sidebar-link active flex items-center p-2 rounded-md">🚀 Dashboard</a>
+                
+                <h3 class="pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Java Core (40%)</h3>
+                <a href="#exception-handling" class="sidebar-link flex items-center p-2 rounded-md">Exception Handling</a>
+                <a href="#lambda" class="sidebar-link flex items-center p-2 rounded-md">Lambda Expressions</a>
+                <a href="#annotations" class="sidebar-link flex items-center p-2 rounded-md">Annotations</a>
+                <a href="#collections" class="sidebar-link flex items-center p-2 rounded-md">Java Collections</a>
+                <a href="#concurrency" class="sidebar-link flex items-center p-2 rounded-md">Concurrency</a>
+                <a href="#io" class="sidebar-link flex items-center p-2 rounded-md">I/O & File Handling</a>
+                <a href="#jdbc" class="sidebar-link flex items-center p-2 rounded-md">Database (JDBC)</a>
+                <a href="#maven" class="sidebar-link flex items-center p-2 rounded-md">Build Tools (Maven)</a>
+
+                <h3 class="pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Spring & Hibernate (50%)</h3>
+                <a href="#spring-core" class="sidebar-link flex items-center p-2 rounded-md">Spring Core</a>
+                <a href="#spring-mvc" class="sidebar-link flex items-center p-2 rounded-md">Spring MVC</a>
+                <a href="#hibernate" class="sidebar-link flex items-center p-2 rounded-md">Hibernate</a>
+                <a href="#spring-boot" class="sidebar-link flex items-center p-2 rounded-md">Spring Boot</a>
+                <a href="#spring-data" class="sidebar-link flex items-center p-2 rounded-md">Spring Data</a>
+                <a href="#microservices" class="sidebar-link flex items-center p-2 rounded-md">Microservices</a>
+                
+                <h3 class="pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Testing (10%)</h3>
+                <a href="#testing" class="sidebar-link flex items-center p-2 rounded-md">JUnit & JMeter</a>
+
+                <h3 class="pt-4 pb-1 text-xs font-semibold text-gray-400 uppercase tracking-wider">Practice Zone</h3>
+                <a href="#practice" class="sidebar-link flex items-center p-2 rounded-md">🎯 Practice Questions</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-10">
+            <div id="content-container">
+                
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="content-section active">
+                    <h1 class="text-3xl font-bold mb-2">Advanced Programming Concepts Study Dashboard</h1>
+                    <p class="text-gray-600 mb-8">Welcome! Your exam is on 4th October. Let's get you prepared.</p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow-sm">
+                            <h2 class="text-xl font-semibold mb-4">Syllabus Weightage Breakdown</h2>
+                            <p class="text-sm text-gray-500 mb-4">This chart shows the distribution of marks across the major sections of your syllabus. Focus your time accordingly, paying special attention to the high-weightage areas like Java Core and the Spring Framework ecosystem.</p>
+                            <div class="chart-container" style="position: relative; height:40vh; width:80vw; max-width: 450px; max-height: 450px; margin: auto;">
+                                <canvas id="syllabusChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                             <h2 class="text-xl font-semibold mb-4">⭐ High-Priority Topics</h2>
+                             <p class="text-sm text-gray-500 mb-4">These topics are frequently asked, complex, and carry significant weightage. Ensure you have a strong command of them.</p>
+                             <ul class="space-y-3">
+                                 <li class="flex items-start">
+                                     <span class="text-blue-500 mr-3 mt-1">✓</span>
+                                     <div>
+                                         <h3 class="font-semibold">Microservices Architecture</h3>
+                                         <p class="text-sm text-gray-500">Understand concepts like Gateway, Config Server, and Circuit Breaker.</p>
+                                     </div>
+                                 </li>
+                                 <li class="flex items-start">
+                                     <span class="text-blue-500 mr-3 mt-1">✓</span>
+                                     <div>
+                                         <h3 class="font-semibold">Java Concurrency</h3>
+                                         <p class="text-sm text-gray-500">Master Threads, `volatile`, and Synchronization. Virtual Threads are a new, important addition.</p>
+                                     </div>
+                                 </li>
+                                 <li class="flex items-start">
+                                     <span class="text-blue-500 mr-3 mt-1">✓</span>
+                                     <div>
+                                         <h3 class="font-semibold">Spring Dependency Injection & IoC</h3>
+                                         <p class="text-sm text-gray-500">This is the absolute core of the Spring framework. Know the theory and implementation.</p>
+                                     </div>
+                                 </li>
+                                 <li class="flex items-start">
+                                     <span class="text-blue-500 mr-3 mt-1">✓</span>
+                                     <div>
+                                         <h3 class="font-semibold">Hibernate Relationships</h3>
+                                         <p class="text-sm text-gray-500">One-to-Many and Many-to-Many mappings are classic exam questions.</p>
+                                     </div>
+                                 </li>
+                             </ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Exception Handling -->
+                <section id="exception-handling" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Exception Handling</h2>
+                    <p class="mb-4 text-gray-600">An exception is an event that disrupts the normal flow of the program. It's an object which is thrown at runtime. Exception Handling is a mechanism to handle runtime errors such as ClassNotFoundException, IOException, SQLException, etc.</p>
+                    <p class="mb-4 text-gray-600"><strong>Analogy:</strong> Think of cooking. You have a recipe (your program's code). An exception is like suddenly running out of an ingredient. Good exception handling is your backup plan—like knowing you can substitute salt with soy sauce—so you don't have to abandon the entire meal.</p>
+                    
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Checked vs. Unchecked Exceptions</h3>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Checked Exceptions:</strong> These are exceptions that are checked at compile-time (e.g., `IOException`, `SQLException`). The compiler forces you to handle them using `try-catch` or by declaring them with the `throws` keyword.</li>
+                        <li><strong>Unchecked Exceptions (Runtime Exceptions):</strong> These are not checked at compile-time (e.g., `NullPointerException`, `ArrayIndexOutOfBoundsException`). They usually indicate a programming error.</li>
+                    </ul>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">The `try-catch-finally` Block</h3>
+                    <div class="code-block">
+<pre><code>
+public void readFile(String fileName) {
+    FileReader reader = null;
+    try {
+        reader = new FileReader(fileName);
+        // Code to read the file
+        System.out.println("File opened successfully.");
+    } catch (FileNotFoundException e) {
+        System.err.println("Error: File not found - " + e.getMessage());
+    } finally {
+        if (reader != null) {
+            try {
+                reader.close();
+                System.out.println("File reader closed.");
+            } catch (IOException e) {
+                System.err.println("Failed to close reader: " + e.getMessage());
+            }
+        }
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Hierarchy:</strong> `Throwable` -> `Exception` & `Error`. `Exception` -> `RuntimeException` (Unchecked) & other exceptions (Checked).</li>
+                            <li><strong>`finally` block:</strong> Always executes, whether an exception is thrown or not. Used for cleanup code (e.g., closing connections, files).</li>
+                            <li><strong>`throw` vs. `throws`:</strong> `throw` is used to manually throw an exception. `throws` is used in a method signature to declare that it might throw certain checked exceptions.</li>
+                            <li><strong>Try-with-resources:</strong> A cleaner way to handle resources that implement `AutoCloseable` (like file streams). It automatically closes the resources. This is a very important topic.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Lambda Expressions -->
+                <section id="lambda" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Lambda Expressions</h2>
+                    <p class="mb-4 text-gray-600">A lambda expression is a short block of code which takes in parameters and returns a value. They are similar to methods, but they do not need a name and they can be implemented right in the body of a method. They are essential for functional programming in Java.</p>
+                    <p class="mb-4 text-gray-600"><strong>Analogy:</strong> Think of it as a disposable, unnamed helper. Instead of hiring a full-time named employee (a method) for a one-time task, you just give quick, on-the-spot instructions to a temp worker (a lambda) to get the job done.</p>
+                    
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Syntax and Usage</h3>
+                    <p class="mb-2">The basic syntax is `(parameters) -> { body; }`. They are used to implement functional interfaces (interfaces with a single abstract method).</p>
+                    <div class="code-block">
+<pre><code>
+import java.util.Arrays;
+import java.util.List;
+
+public class LambdaExample {
+    public static void main(String[] args) {
+        List&lt;String&gt; names = Arrays.asList("peter", "anna", "mike", "xenia");
+
+        // Old way: Anonymous class
+        /*
+        Collections.sort(names, new Comparator&lt;String&gt;() {
+            @Override
+            public int compare(String a, String b) {
+                return a.compareTo(b);
+            }
+        });
+        */
+
+        // New way: Lambda Expression
+        names.sort((String a, String b) -> a.compareTo(b));
+
+        // Or even more concisely
+        names.sort(String::compareTo); // Method Reference
+
+        // Using lambdas with streams
+        names.stream()
+             .filter(s -> s.startsWith("a"))
+             .forEach(System.out::println); // prints "anna"
+    }
+}
+</code></pre>
+                    </div>
+                    
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Functional Interface:</strong> An interface with exactly one abstract method. Examples: `Runnable`, `Comparator`, `ActionListener`. The `@FunctionalInterface` annotation is used for compile-time checking.</li>
+                            <li><strong>Syntax Variations:</strong>
+                                <ul>
+                                    <li>`(a, b) -> a + b` (type inference)</li>
+                                    <li>`s -> System.out.println(s)` (single parameter, no parentheses)</li>
+                                    <li>`() -> 42` (no parameters)</li>
+                                </ul>
+                            </li>
+                            <li><strong>Method References:</strong> A shorthand for a lambda expression that calls a specific method. Syntax: `ClassName::methodName`.</li>
+                            <li><strong>Use Cases:</strong> Collections (`forEach`), Streams API, Concurrency (`Runnable`).</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Annotations -->
+                <section id="annotations" class="content-section">
+                     <h2 class="text-2xl font-bold mb-4">Annotations</h2>
+                     <p class="mb-4 text-gray-600">Annotations are a form of metadata, they provide data about a program that is not part of the program itself. Annotations have no direct effect on the operation of the code they annotate. They are widely used by frameworks like Spring and Hibernate.</p>
+                     <p class="mb-4 text-gray-600"><strong>Analogy:</strong> Annotations are like sticky notes you put on your code. A sticky note saying "Urgent" on a document doesn't change the document's text, but it tells the person handling it (the compiler or framework) how to treat it.</p>
+                     
+                     <h3 class="text-xl font-semibold mt-6 mb-2">Common Built-in Annotations</h3>
+                     <ul class="list-disc list-inside space-y-2 mb-4">
+                         <li><strong>`@Override`</strong>: Informs the compiler that the element is meant to override an element declared in a superclass.</li>
+                         <li><strong>`@Deprecated`</strong>: Marks that the element is deprecated and should no longer be used.</li>
+                         <li><strong>`@SuppressWarnings`</strong>: Instructs the compiler to suppress specific warnings it would otherwise generate.</li>
+                         <li><strong>`@FunctionalInterface`</strong>: Indicates that an interface type declaration is intended to be a functional interface.</li>
+                     </ul>
+
+                     <h3 class="text-xl font-semibold mt-6 mb-2">Creating Custom Annotations</h3>
+                     <div class="code-block">
+<pre><code>
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+
+// 1. Define the annotation
+@Retention(RetentionPolicy.RUNTIME) // Available at runtime through reflection
+@Target(ElementType.METHOD) // Can only be applied to methods
+public @interface ExamImportant {
+    String value() default "Medium";
+    int weightage() default 5;
+}
+
+// 2. Use the annotation
+class StudyTopics {
+    @ExamImportant(value = "High", weightage = 10)
+    public void studyConcurrency() {
+        // ... study logic
+    }
+
+    @ExamImportant
+    public void studyCollections() {
+        // ... study logic
+    }
+}
+</code></pre>
+                     </div>
+
+                     <div class="key-points mt-6">
+                         <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                         <ul class="list-disc list-inside space-y-1 text-sm">
+                             <li><strong>Meta-Annotations:</strong> Annotations used to annotate other annotations.
+                                <ul>
+                                    <li>`@Retention`: Specifies how long the annotation is kept (SOURCE, CLASS, RUNTIME). `RUNTIME` is needed for processing at runtime.</li>
+                                    <li>`@Target`: Specifies where the annotation can be used (TYPE, METHOD, FIELD, etc.).</li>
+                                    <li>`@Inherited`: The annotation will be inherited by subclasses.</li>
+                                    <li>`@Documented`: The annotation will be included in Javadoc.</li>
+                                </ul>
+                             </li>
+                             <li><strong>Processing:</strong> Annotations are processed by tools or libraries, often using Java Reflection at runtime. This is the foundation of how frameworks like Spring work.</li>
+                         </ul>
+                     </div>
+                </section>
+                
+                <!-- Java Collections -->
+                <section id="collections" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Java Collections Framework</h2>
+                    <p class="mb-4 text-gray-600">The Collections Framework is a unified architecture for representing and manipulating collections. It provides interfaces (like `List`, `Set`, `Map`) and classes (like `ArrayList`, `HashSet`, `HashMap`).</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Key Interfaces</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left text-gray-500">
+                            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-3">Interface</th>
+                                    <th scope="col" class="px-6 py-3">Description</th>
+                                    <th scope="col" class="px-6 py-3">Common Implementations</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-white border-b">
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">List</th>
+                                    <td class="px-6 py-4">An ordered collection (a sequence). Allows duplicate elements.</td>
+                                    <td class="px-6 py-4">`ArrayList`, `LinkedList`</td>
+                                </tr>
+                                <tr class="bg-white border-b">
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Set</th>
+                                    <td class="px-6 py-4">A collection that contains no duplicate elements.</td>
+                                    <td class="px-6 py-4">`HashSet`, `LinkedHashSet`, `TreeSet`</td>
+                                </tr>
+                                <tr class="bg-white border-b">
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Queue</th>
+                                    <td class="px-6 py-4">A collection used to hold elements prior to processing. Typically orders elements in a FIFO (first-in-first-out) manner.</td>
+                                    <td class="px-6 py-4">`LinkedList`, `PriorityQueue`</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <th scope="row" class="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">Map</th>
+                                    <td class="px-6 py-4">An object that maps keys to values. A map cannot contain duplicate keys.</td>
+                                    <td class="px-6 py-4">`HashMap`, `LinkedHashMap`, `TreeMap`</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Example: Using HashMap</h3>
+                    <div class="code-block">
+<pre><code>
+import java.util.Map;
+import java.util.HashMap;
+
+public class MapExample {
+    public static void main(String[] args) {
+        Map&lt;String, Integer&gt; studentScores = new HashMap&lt;&gt;();
+        
+        // Add key-value pairs
+        studentScores.put("Alice", 95);
+        studentScores.put("Bob", 88);
+        studentScores.put("Charlie", 92);
+        
+        // Retrieve a value
+        int aliceScore = studentScores.get("Alice");
+        System.out.println("Alice's Score: " + aliceScore);
+        
+        // Iterate over the map
+        for (Map.Entry&lt;String, Integer&gt; entry : studentScores.entrySet()) {
+            System.out.println(entry.getKey() + " -> " + entry.getValue());
+        }
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>`ArrayList` vs. `LinkedList`:</strong> `ArrayList` is faster for random access (`get(i)`). `LinkedList` is faster for adding/removing elements from the middle.</li>
+                            <li><strong>`HashSet` vs. `TreeSet`:</strong> `HashSet` is faster but offers no ordering. `TreeSet` keeps elements sorted but is slower.</li>
+                            <li><strong>`HashMap` vs. `TreeMap`:</strong> `HashMap` is faster but unordered. `TreeMap` keeps keys sorted.</li>
+                            <li><strong>Iterator:</strong> An object used to loop through collections. Provides `hasNext()`, `next()`, and `remove()` methods. It's the standard way to traverse a collection.</li>
+                            <li><strong>`Collections` Utility Class:</strong> Provides static methods for sorting, searching, reversing, etc., on collections (e.g., `Collections.sort(myList)`).</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Concurrency -->
+                <section id="concurrency" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Concurrency (⭐ High Importance)</h2>
+                    <p class="mb-4 text-gray-600">Concurrency is the ability of a program to run several parts of itself in parallel. Java provides rich support for concurrency, from basic threads to high-level executor services and the new virtual threads.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Java Memory Model (JMM)</h3>
+                    <p class="mb-4 text-gray-600">The JMM defines the rules for how threads interact through memory. Each thread has its own private stack (for local variables), but they all share the main memory (the Heap), where objects live. This sharing is what creates visibility and synchronization problems.</p>
+                    <div class="diagram">
+                        <h4 class="text-center font-semibold mb-4">Simplified Java Memory Model</h4>
+                        <div class="bg-blue-100 p-4 rounded-lg border-2 border-blue-300 text-center">
+                            <h5 class="font-bold">Main Memory (Heap)</h5>
+                            <p class="text-sm">(Shared Variables / Objects)</p>
+                        </div>
+                        <div class="flex justify-center my-2 text-2xl text-blue-500 font-bold">⇅</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="diagram-box">
+                                <p>Thread 1</p>
+                                <p class="text-xs">(CPU Cache / Stack)</p>
+                            </div>
+                            <div class="diagram-box">
+                                <p>Thread 2</p>
+                                <p class="text-xs">(CPU Cache / Stack)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">`volatile` Keyword</h3>
+                    <p class="mb-4 text-gray-600">The `volatile` keyword guarantees that any write to a volatile variable will be directly written to main memory, and any read will be directly from main memory. This ensures visibility across threads.</p>
+                    <p class="mb-4 text-gray-600"><strong>Analogy:</strong> A `volatile` variable is like a shared public whiteboard. When one person writes on it, everyone else immediately sees the update. A non-volatile variable is like each person having their own private notepad; updates aren't visible to others until explicitly shared.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">`synchronized` Keyword</h3>
+                    <p class="mb-4 text-gray-600">`synchronized` provides a lock mechanism to ensure that only one thread can execute a block of code or a method at a time. It guarantees both visibility and atomicity (the operation is indivisible).</p>
+                    <div class="code-block">
+<pre><code>
+public class Counter {
+    private int count = 0;
+
+    // This method is thread-safe
+    public synchronized void increment() {
+        count++;
+    }
+
+    public int getCount() {
+        return count;
+    }
+}
+</code></pre>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Virtual Threads (Project Loom)</h3>
+                    <p class="mb-4 text-gray-600">Introduced in newer Java versions, virtual threads are lightweight threads managed by the JVM, not the OS. This allows for creating millions of them, making them ideal for high-throughput concurrent applications, especially those with lots of blocking I/O (like waiting for network requests).</p>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Creating Threads:</strong> Either extend the `Thread` class or implement the `Runnable` interface (preferred).</li>
+                            <li><strong>Thread States:</strong> NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED.</li>
+                            <li><strong>`volatile` vs. `synchronized`:</strong> `volatile` only ensures visibility. `synchronized` ensures visibility AND atomicity (mutual exclusion). Use `volatile` for simple flags, `synchronized` for compound actions (like read-modify-write).</li>
+                            <li><strong>Deadlock:</strong> A situation where two or more threads are blocked forever, waiting for each other.</li>
+                            <li><strong>Platform vs. Virtual Threads:</strong> Platform threads are traditional OS threads (heavyweight). Virtual threads are JVM-managed (lightweight).</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- I/O & File Handling -->
+                <section id="io" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">I/O Operations & File Handling</h2>
+                    <p class="mb-4 text-gray-600">Java's I/O (Input/Output) is a powerful mechanism that makes it easy for developers to read and write data. The `java.io` package contains classes for this purpose. Modern I/O is often handled by `java.nio` (New I/O) for better performance.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Reading a File with Try-with-Resources</h3>
+                    <p class="mb-4 text-gray-600">The `try-with-resources` statement is the recommended way to handle resources like streams, as it ensures they are closed automatically, preventing resource leaks.</p>
+                    <div class="code-block">
+<pre><code>
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+
+public class ReadFileExample {
+    public void readFile(String path) {
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                System.out.println(line);
+            }
+        } catch (IOException e) {
+            System.err.println("An error occurred while reading the file: " + e.getMessage());
+        }
+    }
+}
+</code></pre>
+                    </div>
+                    
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Character vs. Byte Streams</h3>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Byte Streams (`InputStream`, `OutputStream`):</strong> Used for handling I/O of raw binary data (like images, videos). They read/write data one byte at a time.</li>
+                        <li><strong>Character Streams (`Reader`, `Writer`):</strong> Used for handling I/O of character data (text files). They automatically handle character encoding conversion.</li>
+                    </ul>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>`File` class:</strong> Represents a file or directory path. Used for operations like creating, deleting, renaming files. It does not handle content.</li>
+                            <li><strong>Decorator Pattern:</strong> Java I/O heavily uses the decorator pattern. For example, `BufferedReader` adds buffering functionality to another `Reader` (`FileReader`), improving performance.</li>
+                            <li><strong>Serialization:</strong> The process of converting an object into a byte stream to store it or transmit it over a network. The receiving end can then deserialize it back into an object. An object must implement the `Serializable` interface.</li>
+                            <li><strong>Java NIO (`java.nio`):</strong> Provides more efficient I/O operations using concepts like Channels, Buffers, and Selectors. It's more complex but performs better for high-volume applications.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- JDBC -->
+                <section id="jdbc" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Database Access (JDBC)</h2>
+                    <p class="mb-4 text-gray-600">JDBC (Java Database Connectivity) is a standard Java API for connecting and executing queries with a database. It's part of the standard Java SE platform.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">The 5 Steps of JDBC</h3>
+                    <ol class="list-decimal list-inside space-y-2 mb-4">
+                        <li><strong>Load and register the driver:</strong> `Class.forName("com.mysql.cj.jdbc.Driver");`</li>
+                        <li><strong>Establish a connection:</strong> `Connection con = DriverManager.getConnection(url, user, password);`</li>
+                        <li><strong>Create a statement:</strong> `Statement stmt = con.createStatement();` or `PreparedStatement pstmt = ...`</li>
+                        <li><strong>Execute the query:</strong> `ResultSet rs = stmt.executeQuery("SELECT * FROM students");`</li>
+                        <li><strong>Process the result set and close resources:</strong> Loop through `rs`, then close `rs`, `stmt`, and `con`.</li>
+                    </ol>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">`Statement` vs. `PreparedStatement`</h3>
+                    <p class="mb-4 text-gray-600">This is a classic and very important exam question. <strong>Always prefer `PreparedStatement`.</strong></p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>`PreparedStatement` is pre-compiled:</strong> The SQL query is compiled once by the database, leading to better performance for queries that are executed multiple times.</li>
+                        <li><strong>`PreparedStatement` prevents SQL Injection:</strong> It automatically escapes special characters, protecting your application from SQL injection attacks.</li>
+                    </ul>
+                    <div class="code-block">
+<pre><code>
+// Using PreparedStatement to prevent SQL injection
+String query = "SELECT * FROM users WHERE username = ? AND password = ?";
+
+try (Connection con = ...; 
+     PreparedStatement pstmt = con.prepareStatement(query)) {
+    
+    pstmt.setString(1, "admin"); // Set the first '?'
+    pstmt.setString(2, "password123"); // Set the second '?'
+    
+    try (ResultSet rs = pstmt.executeQuery()) {
+        // Process results...
+    }
+} catch (SQLException e) {
+    e.printStackTrace();
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>`ResultSet`:</strong> An object that holds the data retrieved from a database after you execute a SQL query. It's a cursor that points to one row of data. Use `rs.next()` to move to the next row.</li>
+                            <li><strong>JDBC Transactions:</strong> A transaction is a sequence of operations performed as a single logical unit of work. Key methods on the `Connection` object:
+                                <ul>
+                                    <li>`setAutoCommit(false)`: Start a transaction.</li>
+                                    <li>`commit()`: Make changes permanent.</li>
+                                    <li>`rollback()`: Undo changes.</li>
+                                </ul>
+                            </li>
+                            <li><strong>`DriverManager`:</strong> A class that manages a list of database drivers. The `getConnection()` method is used to establish a connection.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Maven -->
+                <section id="maven" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Build Tools (Maven)</h2>
+                    <p class="mb-4 text-gray-600">Maven is a powerful project management and build automation tool. It simplifies the build process by managing dependencies, compiling source code, packaging, and more, based on a Project Object Model (POM).</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">The POM (`pom.xml`)</h3>
+                    <p class="mb-4 text-gray-600">The `pom.xml` file is the heart of a Maven project. It contains project information and configuration details used by Maven to build the project. Key sections include:</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>`groupId`, `artifactId`, `version`:</strong> The project's unique coordinates.</li>
+                        <li><strong>`<dependencies>`:</strong> A list of external libraries (JARs) your project needs. Maven automatically downloads these from a central repository.</li>
+                        <li><strong>`<build>`:</strong> Contains information about how to build the project, including plugins.</li>
+                    </ul>
+                    <div class="code-block">
+<pre><code>
+&lt;project ...&gt;
+    &lt;modelVersion&gt;4.0.0&lt;/modelVersion&gt;
+    
+    &lt;groupId&gt;com.example&lt;/groupId&gt;
+    &lt;artifactId&gt;my-app&lt;/artifactId&gt;
+    &lt;version&gt;1.0-SNAPSHOT&lt;/version&gt;
+
+    &lt;dependencies&gt;
+        &lt;dependency&gt;
+            &lt;groupId&gt;junit&lt;/groupId&gt;
+            &lt;artifactId&gt;junit&lt;/artifactId&gt;
+            &lt;version&gt;4.13.2&lt;/version&gt;
+            &lt;scope&gt;test&lt;/scope&gt;
+        &lt;/dependency&gt;
+    &lt;/dependencies&gt;
+&lt;/project&gt;
+</code></pre>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Maven Build Lifecycle</h3>
+                    <p class="mb-4 text-gray-600">The build lifecycle is a sequence of phases. When you run a phase, Maven executes all preceding phases as well. The default lifecycle includes:</p>
+                    <ol class="list-decimal list-inside space-y-1">
+                        <li><strong>`validate`</strong>: validate the project is correct and all necessary information is available.</li>
+                        <li><strong>`compile`</strong>: compile the source code of the project.</li>
+                        <li><strong>`test`</strong>: run tests using a suitable unit testing framework.</li>
+                        <li><strong>`package`</strong>: take the compiled code and package it in its distributable format, such as a JAR.</li>
+                        <li><strong>`install`</strong>: install the package into the local repository, for use as a dependency in other projects locally.</li>
+                        <li><strong>`deploy`</strong>: done in an integration or release environment, copies the final package to the remote repository.</li>
+                    </ol>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Convention over Configuration:</strong> Maven follows standard conventions (e.g., source code is in `src/main/java`), which reduces the amount of configuration needed.</li>
+                            <li><strong>Dependency Management:</strong> Maven's key feature. It handles transitive dependencies automatically (dependencies of your dependencies).</li>
+                            <li><strong>Repository:</strong> A location where Maven stores project artifacts. There are three types: local (on your machine), central (public repository), and remote (private company repository).</li>
+                            <li><strong>Common Commands:</strong> `mvn clean install`, `mvn package`, `mvn test`.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Spring Core -->
+                <section id="spring-core" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Spring Core (⭐ High Importance)</h2>
+                    <p class="mb-4 text-gray-600">The Spring Framework is a powerful, lightweight framework for developing Java applications. The core module provides the fundamental parts of the framework, including the IoC Container and Dependency Injection.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Inversion of Control (IoC) and Dependency Injection (DI)</h3>
+                    <p class="mb-4 text-gray-600"><strong>Analogy:</strong> Think of building a car.
+                        <br><strong>Without IoC:</strong> You, the `Car` class, are responsible for creating your own engine: `Engine engine = new Engine();`. You control the creation.
+                        <br><strong>With IoC:</strong> You just declare that you need an engine: `private Engine engine;`. An external assembler (the Spring IoC Container) reads your blueprint and gives ("injects") a pre-built engine to you. The control of creating the engine has been inverted—from you to the framework. This process of giving the engine is called Dependency Injection.
+                    </p>
+                    
+                    <div class="diagram">
+                        <h4 class="text-center font-semibold mb-4">Dependency Injection Flow</h4>
+                        <div class="flex flex-col items-center">
+                            <div class="diagram-box bg-blue-500 text-white border-blue-700 w-48">Spring IoC Container</div>
+                            <div class="diagram-arrow">↓</div>
+                            <div class="diagram-box w-48">Creates & Manages Beans (Objects) like `EmailService`</div>
+                            <div class="diagram-arrow">↓ "Injects"</div>
+                            <div class="diagram-box w-48">Your Application (`NotificationService`)</div>
+                        </div>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Types of Dependency Injection</h3>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Constructor Injection (Recommended):</strong> Dependencies are provided as constructor arguments. This ensures the object is always in a valid state.</li>
+                        <li><strong>Setter Injection:</strong> The container calls setter methods on your bean after it has been instantiated.</li>
+                        <li><strong>Field Injection (Avoid):</strong> Dependencies are injected directly into fields using `@Autowired`. This is convenient but makes testing harder.</li>
+                    </ul>
+                    <div class="code-block">
+<pre><code>
+@Component
+public class NotificationService {
+
+    private final EmailService emailService;
+
+    // Constructor Injection
+    @Autowired
+    public NotificationService(EmailService emailService) {
+        this.emailService = emailService;
+    }
+
+    public void sendNotification(String to, String message) {
+        emailService.send(to, "Notification", message);
+    }
+}
+
+@Component
+public class EmailService {
+    public void send(String to, String subject, String body) {
+        // ... logic to send email
+        System.out.println("Email sent to " + to);
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Spring IoC Container:</strong> The core of Spring. It creates objects, wires them together, configures them, and manages their complete lifecycle. Also known as the `ApplicationContext`.</li>
+                            <li><strong>Bean:</strong> An object that is instantiated, assembled, and otherwise managed by the Spring IoC container.</li>
+                            <li><strong>Configuration:</strong> How you tell the container what beans to create and how to wire them. Can be done via XML, Annotations (`@Component`, `@Configuration`), or Java code. Annotation-based is the modern standard.</li>
+                            <li><strong>Stereotype Annotations:</strong> `@Component` (generic), `@Service` (for business logic), `@Repository` (for data access), `@Controller` (for presentation layer).</li>
+                            <li><strong>Spring Bean Scopes:</strong> Defines the lifecycle of a bean.
+                                <ul>
+                                    <li><strong>`singleton` (default):</strong> Only one instance of the bean per container.</li>
+                                    <li><strong>`prototype`:</strong> A new instance is created every time it's requested.</li>
+                                    <li>`request`, `session`, `application`: Scopes for web applications.</li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Spring MVC -->
+                <section id="spring-mvc" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Spring MVC</h2>
+                    <p class="mb-4 text-gray-600">Spring MVC (Model-View-Controller) is a framework for building web applications. It provides a clean separation of concerns between the business logic, data, and presentation layers.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">MVC Architecture & Flow</h3>
+                    <p class="mb-4 text-gray-600">This diagram shows how a request is processed in Spring MVC. Understanding this flow is critical.</p>
+                    <div class="diagram">
+                        <h4 class="text-center font-semibold mb-4">Spring MVC Request Flow</h4>
+                        <div class="flex flex-col md:flex-row justify-around items-center space-y-2 md:space-y-0 md:space-x-2 text-xs text-center">
+                            <div class="diagram-box w-24">Client (Browser)</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-32 bg-blue-500 text-white border-blue-700">Dispatcher Servlet (Front Controller)</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-24">Controller</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-24">Model</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-32 bg-blue-500 text-white border-blue-700">View Resolver</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-24">View (JSP)</div>
+                            <div class="diagram-arrow">→</div>
+                            <div class="diagram-box w-24">Client</div>
+                        </div>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 mt-4 text-sm">
+                        <li>The `DispatcherServlet` receives the request.</li>
+                        <li>It consults the `HandlerMapping` (not shown) to find the appropriate `Controller`.</li>
+                        <li>The `Controller` processes the request, interacts with services, and returns a model and a logical view name.</li>
+                        <li>The `DispatcherServlet` sends the view name to the `ViewResolver`.</li>
+                        <li>The `ViewResolver` finds the actual `View` (e.g., a JSP file).</li>
+                        <li>The `View` is rendered with the model data and returned to the client.</li>
+                    </ol>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Example Controller</h3>
+                    <div class="code-block">
+<pre><code>
+@Controller
+public class GreetingController {
+
+    @GetMapping("/greeting") // Maps HTTP GET requests for /greeting to this method
+    public String greeting(@RequestParam(name="name", required=false, defaultValue="World") String name, Model model) {
+        model.addAttribute("name", name); // Add data to the model
+        return "greeting"; // Return the logical view name
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>`DispatcherServlet`:</strong> The front controller that handles all incoming requests and dispatches them to the correct handlers.</li>
+                            <li><strong>`@Controller` vs. `@RestController`:</strong> `@Controller` is used for traditional Spring MVC, where methods return a view name. `@RestController` combines `@Controller` and `@ResponseBody`, and is used for building REST APIs where methods return data (like JSON) directly.</li>
+                            <li><strong>Request Mapping Annotations:</strong> `@RequestMapping`, `@GetMapping`, `@PostMapping`, `@PutMapping`, `@DeleteMapping`.</li>
+                            <li><strong>Data Binding Annotations:</strong> `@RequestParam` (for URL parameters), `@PathVariable` (for parts of the URL path), `@RequestBody` (for the request body, e.g., JSON).</li>
+                            <li><strong>JSP (JavaServer Pages):</strong> A technology to create dynamic, platform-independent web pages. It allows embedding Java code into HTML pages, which is then rendered by the server.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Hibernate -->
+                <section id="hibernate" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Hibernate</h2>
+                    <p class="mb-4 text-gray-600">Hibernate is an Object-Relational Mapping (ORM) framework. It solves the problem of "impedance mismatch" between object-oriented Java code and relational databases. It lets you work with database tables as if they were plain Java objects.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Entity and Relationships (⭐ High Importance)</h3>
+                    <p class="mb-4 text-gray-600">An Entity is a simple POJO (Plain Old Java Object) that is mapped to a database table. Annotations like `@Entity`, `@Table`, `@Id`, `@Column` are used for mapping.</p>
+                    <div class="code-block">
+<pre><code>
+// Example of a One-to-Many relationship
+
+@Entity
+public class Author {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String name;
+
+    @OneToMany(mappedBy = "author", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List&lt;Book&gt; books = new ArrayList&lt;&gt;();
+    // ... getters and setters
+}
+
+@Entity
+public class Book {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String title;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "author_id")
+    private Author author;
+    // ... getters and setters
+}
+</code></pre>
+                    </div>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Entity Lifecycle States</h3>
+                    <p class="mb-4 text-gray-600">An entity instance can be in one of three states:</p>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Transient:</strong> The object has just been created with `new` and is not associated with any Hibernate session or database row.</li>
+                        <li><strong>Persistent:</strong> The object is associated with a Hibernate session. Any changes made to it will be automatically detected and saved to the database when the transaction is committed.</li>
+                        <li><strong>Detached:</strong> The object was once persistent, but the session it was associated with has been closed.</li>
+                    </ul>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>ORM:</strong> Object-Relational Mapping. A technique for converting data between incompatible type systems in object-oriented programming languages and relational databases.</li>
+                            <li><strong>`SessionFactory` & `Session`:</strong> `SessionFactory` is a heavyweight, thread-safe object created once per application. It creates `Session` objects. The `Session` is a lightweight, single-threaded object that represents a conversation with the database.</li>
+                            <li><strong>Relationship Annotations:</strong> `@OneToOne`, `@OneToMany`, `@ManyToOne`, `@ManyToMany`. Pay attention to attributes like `cascade`, `fetch`, and `mappedBy`.</li>
+                            <li><strong>`FetchType.LAZY` vs. `FetchType.EAGER`:</strong> LAZY (preferred) loads the related entities only when they are accessed. EAGER loads them immediately with the parent entity. EAGER can lead to performance problems.</li>
+                            <li><strong>Transactions:</strong> Hibernate operations must be performed within a transaction. The `Session` provides methods to begin, commit, and roll back transactions.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Spring Boot -->
+                <section id="spring-boot" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Spring Boot</h2>
+                    <p class="mb-4 text-gray-600">Spring Boot is an opinionated extension of the Spring platform that simplifies the creation of stand-alone, production-grade Spring-based applications. It removes most of the boilerplate configuration required for Spring.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Key Features</h3>
+                    <ul class="list-disc list-inside space-y-2 mb-4">
+                        <li><strong>Auto-configuration:</strong> Spring Boot automatically configures your application based on the JAR dependencies you have added. For example, if it sees `spring-boot-starter-web` on the classpath, it automatically configures Tomcat and Spring MVC.</li>
+                        <li><strong>Starters:</strong> Convenient dependency descriptors that you can include in your application. They bundle common dependencies together. Examples: `spring-boot-starter-web`, `spring-boot-starter-data-jpa`.</li>
+                        <li><strong>Embedded Server:</strong> Spring Boot applications come with an embedded server (like Tomcat, Jetty, or Undertow) by default, so you don't need to deploy WAR files. You can just run the main method.</li>
+                        <li><strong>Actuators:</strong> Provides production-ready features to monitor and manage your application (e.g., health checks, metrics, environment info) via HTTP endpoints.</li>
+                    </ul>
+
+                    <div class="code-block">
+<pre><code>
+@SpringBootApplication // Combines @Configuration, @EnableAutoConfiguration, and @ComponentScan
+public class MyApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(MyApplication.class, args);
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Goal:</strong> To get you up and running as quickly as possible with minimal configuration. It favors convention over configuration.</li>
+                            <li><strong>`@SpringBootApplication`:</strong> The main annotation that enables all of Spring Boot's magic.</li>
+                            <li><strong>`application.properties` / `application.yml`:</strong> Centralized place for application configuration, such as database connection details, server port, etc.</li>
+                            <li><strong>Spring Boot vs. Spring:</strong> Spring Boot is not a replacement for Spring. It's a tool to make working with the Spring Framework easier and faster.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Spring Data -->
+                <section id="spring-data" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Spring Data</h2>
+                    <p class="mb-4 text-gray-600">Spring Data's mission is to provide a familiar and consistent, Spring-based programming model for data access while still retaining the special traits of the underlying data store. It makes it easier to use data access technologies, relational and non-relational databases, map-reduce frameworks, and cloud-based data services.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Spring Data JPA</h3>
+                    <p class="mb-4 text-gray-600">Spring Data JPA is not a JPA provider itself (like Hibernate). It's a library that adds a layer of abstraction on top of a JPA provider, making data access even easier. Its most powerful feature is the ability to create repository implementations automatically, at runtime, from a repository interface.</p>
+                    <div class="code-block">
+<pre><code>
+// 1. Define an Entity (same as in Hibernate)
+@Entity
+public class User {
+    @Id
+    @GeneratedValue
+    private Long id;
+    private String username;
+    private String email;
+    // ... getters and setters
+}
+
+// 2. Create a Repository Interface
+public interface UserRepository extends JpaRepository&lt;User, Long&gt; {
+
+    // Spring Data JPA will automatically create the implementation for this method!
+    // It derives the query from the method name.
+    User findByUsername(String username);
+
+    List&lt;User&gt; findByEmailContainingIgnoreCase(String emailPart);
+}
+
+// 3. Use it in a Service
+@Service
+public class UserService {
+    @Autowired
+    private UserRepository userRepository;
+
+    public void registerUser(User user) {
+        if (userRepository.findByUsername(user.getUsername()) == null) {
+            userRepository.save(user);
+        }
+    }
+}
+</code></pre>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Repository Abstraction:</strong> The core idea. You define an interface, and Spring Data provides the implementation for common CRUD (Create, Read, Update, Delete) operations automatically.</li>
+                            <li><strong>Common Interfaces:</strong> `CrudRepository` (basic CRUD), `PagingAndSortingRepository` (adds pagination and sorting), `JpaRepository` (adds JPA-specific features like flushing).</li>
+                            <li><strong>Query Derivation:</strong> Spring Data can derive queries from the method names in your repository interface (e.g., `findByNameAndAge`).</li>
+                            <li><strong>`@Query` Annotation:</strong> For complex queries that cannot be derived from method names, you can use the `@Query` annotation to write custom JPQL or native SQL queries.</li>
+                            <li><strong>Spring Data MongoDB:</strong> Provides similar repository abstractions for working with MongoDB, using `MongoRepository`. The concepts are very similar to JPA.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Microservices -->
+                <section id="microservices" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Microservices (⭐ High Importance)</h2>
+                    <p class="mb-4 text-gray-600">Microservice architecture is an approach to developing a single application as a suite of small, independently deployable services. Each service runs in its own process and communicates with lightweight mechanisms, often an HTTP resource API. Spring Cloud provides tools for developers to quickly build some of the common patterns in distributed systems.</p>
+                    
+                    <h3 class="text-xl font-semibold mt-6 mb-2">Key Spring Cloud Components</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-50 p-4 rounded-lg border">
+                            <h4 class="font-bold">Spring Cloud Gateway</h4>
+                            <p class="text-sm text-gray-600">Provides a single entry point for all clients. It handles routing, security, monitoring, and resiliency for all microservices. <strong>Analogy:</strong> The main entrance and security desk of an office building.</p>
+                        </div>
+                         <div class="bg-gray-50 p-4 rounded-lg border">
+                            <h4 class="font-bold">Spring Cloud Config</h4>
+                            <p class="text-sm text-gray-600">Provides centralized external configuration management. It allows you to manage configuration for all services in one place (usually a Git repository) without redeploying them. <strong>Analogy:</strong> A central notice board for the entire office building.</p>
+                        </div>
+                         <div class="bg-gray-50 p-4 rounded-lg border">
+                            <h4 class="font-bold">Spring Cloud Circuit Breaker</h4>
+                            <p class="text-sm text-gray-600">(e.g., Resilience4j) A pattern to prevent a network or service failure from cascading to other services. If a service is failing, the circuit breaker "opens" and subsequent calls fail immediately, rather than waiting and consuming resources. <strong>Analogy:</strong> An electrical circuit breaker that trips to prevent damage during a power surge.</p>
+                        </div>
+                         <div class="bg-gray-50 p-4 rounded-lg border">
+                            <h4 class="font-bold">Spring Cloud OpenFeign</h4>
+                            <p class="text-sm text-gray-600">A declarative REST client. It makes writing web service clients easier. You just create an interface and annotate it, and Feign provides the implementation. <strong>Analogy:</strong> An internal phone directory that lets you call another department by just knowing their name, without needing their exact desk number.</p>
+                        </div>
+                    </div>
+
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>Monolith vs. Microservices:</strong> Monolith is a single, unified application. Microservices are small, independent services. Know the pros and cons (e.g., microservices are scalable and flexible but complex to manage).</li>
+                            <li><strong>Service Discovery (e.g., Eureka):</strong> How services find each other in a dynamic environment. Not explicitly in syllabus but related to Gateway.</li>
+                            <li><strong>Challenges:</strong> Distributed transactions, data consistency, network latency, monitoring, and logging are all major challenges in a microservices architecture.</li>
+                        </ul>
+                    </div>
+                </section>
+                
+                <!-- Testing -->
+                <section id="testing" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">Testing (10%)</h2>
+                    <p class="mb-4 text-gray-600">Testing is a critical part of the software development lifecycle. It ensures that your code works as expected and helps prevent bugs in production.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">JUnit</h3>
+                    <p class="mb-4 text-gray-600">JUnit is the most popular unit testing framework for Java. A unit test checks a single "unit" of work, typically a method, in isolation.</p>
+                    <div class="code-block">
+<pre><code>
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+public class CalculatorTest {
+
+    @Test // Marks this method as a test case
+    void testAddition() {
+        Calculator calculator = new Calculator();
+        int result = calculator.add(2, 3);
+        assertEquals(5, result, "2 + 3 should equal 5");
+    }
+
+    @Test
+    void testDivisionByZero() {
+        Calculator calculator = new Calculator();
+        // Asserts that executing the lambda will throw an ArithmeticException
+        assertThrows(ArithmeticException.class, () -> {
+            calculator.divide(1, 0);
+        });
+    }
+}
+</code></pre>
+                    </div>
+                    <p class="mt-4 text-gray-600">Spring Boot provides excellent testing support with `@SpringBootTest`, which loads the entire application context for integration tests, and `@WebMvcTest` for testing web controllers in isolation.</p>
+
+                    <h3 class="text-xl font-semibold mt-6 mb-2">JMeter</h3>
+                    <p class="mb-4 text-gray-600">Apache JMeter is an open-source tool designed for load testing and performance measurement. It's not a unit testing tool. It's used to simulate a heavy load from a number of users on a server, network, or object to test its strength or to analyze overall performance under different load types.</p>
+                    
+                    <div class="key-points mt-6">
+                        <h4 class="font-bold mb-2">📝 Exam-Ready Notes</h4>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li><strong>JUnit Annotations:</strong> `@Test`, `@BeforeEach` (runs before each test), `@AfterEach` (runs after each test), `@BeforeAll` (runs once before all tests), `@AfterAll` (runs once after all tests).</li>
+                            <li><strong>Assertions:</strong> Static methods from `org.junit.jupiter.api.Assertions` class used to check conditions (e.g., `assertEquals`, `assertTrue`, `assertNotNull`).</li>
+                            <li><strong>Mocking:</strong> Creating "fake" objects that simulate the behavior of real objects. Frameworks like Mockito are used to isolate the unit under test from its dependencies.</li>
+                            <li><strong>JMeter vs. JUnit:</strong> JUnit is for unit/integration testing (functional correctness). JMeter is for performance/load testing (non-functional requirements like speed and stability).</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Practice Questions -->
+                <section id="practice" class="content-section">
+                    <h2 class="text-2xl font-bold mb-4">🎯 Practice Zone</h2>
+                    <p class="mb-6 text-gray-600">Test your knowledge with these questions. Try to answer them first before revealing the solution.</p>
+
+                    <!-- MCQs -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 border-b pb-2">Multiple Choice Questions (MCQs)</h3>
+                        <div class="space-y-4">
+                            <!-- Q1 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">1. Which of the following is NOT a core principle of the Spring Framework?</p>
+                                <p class="text-sm text-gray-500">a) Inversion of Control (IoC) <br> b) Aspect-Oriented Programming (AOP) <br> c) Global Variable Management <br> d) Dependency Injection (DI)</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer: c) Global Variable Management.</strong> Spring manages beans within a specific scope (like singleton), but it doesn't promote global variables, which are an anti-pattern.</p>
+                                </div>
+                            </div>
+                            <!-- Q2 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">2. What is the primary advantage of using a `PreparedStatement` over a `Statement` in JDBC?</p>
+                                <p class="text-sm text-gray-500">a) It supports more SQL data types. <br> b) It prevents SQL Injection attacks. <br> c) It automatically closes the connection. <br> d) It can execute multiple queries at once.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer: b) It prevents SQL Injection attacks.</strong> By using parameterized queries (`?`), it treats user input as literal values, not as executable SQL, which is the key to preventing SQL injection. It also offers performance benefits through pre-compilation.</p>
+                                </div>
+                            </div>
+                            <!-- Q3 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">3. A Java interface with exactly one abstract method is known as a:</p>
+                                <p class="text-sm text-gray-500">a) Marker Interface <br> b) Abstract Interface <br> c) Functional Interface <br> d) Singleton Interface</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer: c) Functional Interface.</strong> This is the requirement for an interface to be used with a lambda expression. The `@FunctionalInterface` annotation can be used to enforce this rule at compile time.</p>
+                                </div>
+                            </div>
+                             <!-- Q4 -->
+                             <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">4. In the Java Memory Model, which part is shared among all threads?</p>
+                                <p class="text-sm text-gray-500">a) Thread Stack <br> b) Program Counter <br> c) Heap Memory <br> d) CPU Registers</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer: c) Heap Memory.</strong> The Heap is where all objects are allocated, and it is shared across all threads. The Thread Stack is private to each thread and stores local variables and method calls.</p>
+                                </div>
+                            </div>
+                            <!-- Q5 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">5. Which Spring Boot feature attempts to automatically configure your application based on the JAR dependencies present?</p>
+                                <p class="text-sm text-gray-500">a) Starters <br> b) Actuator <br> c) Auto-configuration <br> d) Embedded Server</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer: c) Auto-configuration.</strong> This is the "magic" of Spring Boot. For example, if it sees a JPA dependency and a database driver, it will automatically try to configure a `DataSource` and `EntityManagerFactory` for you.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 5-Mark Questions -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-semibold mb-4 border-b pb-2">5-Mark Questions (Short Answer / Coding)</h3>
+                        <div class="space-y-4">
+                            <!-- Q1 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">1. Explain the difference between `volatile` and `synchronized` in Java concurrency. Provide a use case for each.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer:</strong></p>
+                                    <p>The `synchronized` keyword provides both <strong>mutual exclusion (atomicity)</strong> and <strong>visibility</strong>. Only one thread can hold the lock on a synchronized block/method at a time, preventing race conditions for compound actions. It also ensures that changes made by one thread inside the block are visible to other threads when they acquire the lock.</p>
+                                    <p>The `volatile` keyword only provides <strong>visibility</strong>. It guarantees that reads and writes for the volatile variable happen directly to/from main memory, making changes visible to all threads immediately. It does not provide any locking or atomicity guarantees.</p>
+                                    <p><strong>Use Case for `synchronized`:</strong> A bank account `withdraw()` method that first reads the balance and then updates it. This read-modify-write operation must be atomic to prevent multiple threads from overdrafting the account.</p>
+                                    <p><strong>Use Case for `volatile`:</strong> A simple boolean flag used to signal a thread to stop its work, like `private volatile boolean stopRequested = false;`. One thread sets it to true, and the worker thread periodically checks its value. No locking is needed for this simple read/write.</p>
+                                </div>
+                            </div>
+                            <!-- Q2 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">2. Write a Java Lambda expression to sort a list of `String` objects by their length in descending order.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer:</strong></p>
+                                    <div class="code-block">
+<pre><code>
+import java.util.Arrays;
+import java.util.List;
+
+public class LambdaSort {
+    public static void main(String[] args) {
+        List&lt;String&gt; words = Arrays.asList("Java", "Spring Boot", "Microservices", "Test");
+
+        // The lambda expression provides the comparison logic
+        words.sort((s1, s2) -> Integer.compare(s2.length(), s1.length()));
+        
+        System.out.println(words);
+        // Output: [Microservices, Spring Boot, Java, Test]
+    }
+}
+</code></pre>
+                                    </div>
+                                    <p class="mt-2"><strong>Explanation:</strong> The `sort` method takes a `Comparator`. The lambda `(s1, s2) -> Integer.compare(s2.length(), s1.length())` implements the `compare` method of the `Comparator` functional interface. By comparing `s2.length()` with `s1.length()`, we achieve descending order.</p>
+                                </div>
+                            </div>
+                             <!-- Q3 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">3. What is the role of the `DispatcherServlet` in Spring MVC? Briefly explain its workflow.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer:</strong></p>
+                                    <p>The `DispatcherServlet` acts as the <strong>Front Controller</strong> in the Spring MVC framework. It is the single entry point for all incoming HTTP requests for the application.</p>
+                                    <p><strong>Workflow:</strong>
+                                        <ol class="list-decimal list-inside text-sm">
+                                            <li>It intercepts the incoming HTTP request.</li>
+                                            <li>It consults the `HandlerMapping` to determine which controller should handle the request.</li>
+                                            <li>It dispatches the request to the designated controller.</li>
+                                            <li>The controller processes the request and returns a `ModelAndView` object (or a logical view name).</li>
+                                            <li>The `DispatcherServlet` then uses a `ViewResolver` to resolve the logical view name into an actual View (like a JSP).</li>
+                                            <li>Finally, it renders the View with the model data and sends the response back to the client.</li>
+                                        </ol>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 10-Mark Questions -->
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 border-b pb-2">10-Mark Questions (Long Answer / Coding)</h3>
+                        <div class="space-y-4">
+                            <!-- Q1 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">1. Explain the concepts of Inversion of Control (IoC) and Dependency Injection (DI) in Spring. Describe the three types of DI and explain why constructor injection is generally preferred. Provide a complete Java code example using Spring annotations to demonstrate DI between a `CustomerService` and a `CustomerRepository`.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer:</strong></p>
+                                    <p><strong>Inversion of Control (IoC):</strong> It is a design principle where the control of object creation and lifecycle management is transferred from the application code to an external container or framework. Instead of a component creating its dependencies (e.g., `new MyDependency()`), it declares its dependencies, and the framework provides them. This decouples components and makes the system more modular.</p>
+                                    <p><strong>Dependency Injection (DI):</strong> This is the specific mechanism used to implement IoC. It's the process whereby the Spring IoC container "injects" the dependencies (which are other objects, or "beans") into a component at runtime.</p>
+                                    <p><strong>Three Types of DI:</strong>
+                                        <ol>
+                                            <li><strong>Constructor Injection:</strong> Dependencies are passed as arguments to the class's constructor.</li>
+                                            <li><strong>Setter Injection:</strong> The container calls setter methods on the component after instantiating it with a no-argument constructor.</li>
+                                            <li><strong>Field Injection:</strong> The container uses reflection to inject dependencies directly into the fields of a class.</li>
+                                        </ol>
+                                    </p>
+                                    <p><strong>Why Constructor Injection is Preferred:</strong>
+                                        <ul>
+                                            <li><strong>Immutability:</strong> It allows dependencies to be declared as `final`, ensuring they cannot be changed after object creation.</li>
+                                            <li><strong>Guaranteed State:</strong> It ensures that an object is created in a fully initialized, valid state. The object is never available without its required dependencies.</li>
+                                            <li><strong>Better Testability:</strong> It's easier to instantiate objects in unit tests by simply calling the constructor with mock dependencies. It makes dependencies explicit and clear.</li>
+                                        </ul>
+                                    </p>
+                                    <p><strong>Code Example:</strong></p>
+                                    <div class="code-block">
+<pre><code>
+// Repository (Data Access Layer)
+@Repository
+public class CustomerRepository {
+    public String findCustomerById(long id) {
+        // In a real app, this would query a database
+        return "Customer John Doe";
+    }
+}
+
+// Service (Business Logic Layer)
+@Service
+public class CustomerService {
+    
+    private final CustomerRepository customerRepository;
+
+    // Constructor Injection using @Autowired
+    @Autowired
+    public CustomerService(CustomerRepository customerRepository) {
+        this.customerRepository = customerRepository;
+    }
+
+    public String getCustomerDetails(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("Invalid customer ID");
+        }
+        return customerRepository.findCustomerById(id);
+    }
+}
+
+// Configuration class to enable component scanning
+@Configuration
+@ComponentScan(basePackages = "com.example.myapp")
+public class AppConfig {
+    // This class tells Spring where to look for beans like @Service and @Repository
+}
+</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Q2 -->
+                            <div class="bg-white p-4 rounded-lg shadow-sm">
+                                <p class="font-medium">2. Imagine you are building an application with microservices for an e-commerce platform: a `Product-Service` and an `Order-Service`. Explain how Spring Cloud Gateway, Config Server, and Circuit Breaker would be used in this architecture. Draw a simple block diagram to illustrate the flow.</p>
+                                <button class="toggle-answer text-sm text-blue-600 font-semibold mt-2">Show Answer</button>
+                                <div class="answer hidden mt-2 p-3 bg-blue-50 border-l-4 border-blue-400 text-sm">
+                                    <p><strong>Answer:</strong></p>
+                                    <p>In this architecture, the components would play the following roles:</p>
+                                    <ol>
+                                        <li><strong>Spring Cloud Gateway:</strong> This would be the single entry point for all external traffic from clients (e.g., web browser, mobile app). When a user wants to view a product, the request hits the Gateway first. The Gateway routes `.../products/**` requests to the `Product-Service` and `.../orders/**` requests to the `Order-Service`. It can also handle cross-cutting concerns like authentication (ensuring the user is logged in) and rate limiting.</li>
+                                        <li><strong>Spring Cloud Config Server:</strong> This server would manage the externalized configuration for both services. For example, database URLs, passwords, and third-party API keys for both `Product-Service` and `Order-Service` would be stored in a central Git repository. When the services start up, they fetch their configuration from the Config Server. This allows for changing configurations (e.g., updating a database password) without rebuilding and redeploying the services.</li>
+                                        <li><strong>Spring Cloud Circuit Breaker (Resilience4j):</strong> This would be used to make the system more resilient. The `Order-Service` needs to call the `Product-Service` to get product details (like price) when creating an order. If the `Product-Service` is down or slow, we don't want the `Order-Service` to hang indefinitely, consuming resources. A Circuit Breaker would be wrapped around this call. If the `Product-Service` fails multiple times, the circuit "opens," and subsequent calls to it from the `Order-Service` will fail fast, perhaps returning a cached value or a default error message, preventing a cascading failure.</li>
+                                    </ol>
+                                    <p><strong>Block Diagram:</strong></p>
+                                    <div class="diagram text-xs">
+                                        <div class="flex justify-center mb-2">
+                                            <div class="diagram-box w-48">Git Repo (Configuration)</div>
+                                            <div class="diagram-arrow">↔</div>
+                                            <div class="diagram-box w-48 bg-green-200 border-green-400">Config Server</div>
+                                        </div>
+                                        <div class="flex justify-center text-xl text-green-500 font-bold">↓ ↑</div>
+                                        <div class="flex justify-center">
+                                            <div class="diagram-box w-24">Client</div>
+                                            <div class="diagram-arrow">→</div>
+                                            <div class="diagram-box w-48 bg-blue-500 text-white border-blue-700">API Gateway</div>
+                                            <div class="diagram-arrow">→</div>
+                                            <div class="flex flex-col space-y-2">
+                                                <div class="diagram-box w-48">Product Service</div>
+                                                <div class="diagram-box w-48">Order Service (with Circuit Breaker)</div>
+                                            </div>
+                                        </div>
+                                         <div class="flex justify-center mt-2">
+                                            <div class="w-24"></div>
+                                            <div class="w-48 text-transparent">.</div>
+                                            <div class="w-8 text-transparent">.</div>
+                                            <div class="flex justify-center items-center text-blue-600 font-semibold">
+                                               <span>Product ↔ Order Call</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const sidebarNav = document.getElementById('sidebar-nav');
+            const contentContainer = document.getElementById('content-container');
+            const links = sidebarNav.querySelectorAll('.sidebar-link');
+            const sections = contentContainer.querySelectorAll('.content-section');
+
+            function updateContent(hash) {
+                // Default to dashboard if hash is empty or invalid
+                if (!hash || hash === '#') {
+                    hash = '#dashboard';
+                }
+
+                links.forEach(link => {
+                    if (link.getAttribute('href') === hash) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+
+                sections.forEach(section => {
+                    if ('#' + section.id === hash) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            }
+
+            sidebarNav.addEventListener('click', function(e) {
+                const link = e.target.closest('a');
+                if (link && link.classList.contains('sidebar-link')) {
+                    e.preventDefault();
+                    const hash = link.getAttribute('href');
+                    history.pushState(null, null, hash);
+                    updateContent(hash);
+                }
+            });
+
+            // Handle back/forward browser buttons
+            window.addEventListener('popstate', function() {
+                updateContent(window.location.hash);
+            });
+            
+            // Initial content load
+            updateContent(window.location.hash);
+
+
+            // Syllabus Chart
+            const ctx = document.getElementById('syllabusChart').getContext('2d');
+            const syllabusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Java Core & DB (40%)', 'Spring, Hibernate & Microservices (50%)', 'Testing (10%)'],
+                    datasets: [{
+                        label: 'Syllabus Weightage',
+                        data: [40, 50, 10],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.8)',
+                            'rgba(22, 163, 74, 0.8)',
+                            'rgba(249, 115, 22, 0.8)'
+                        ],
+                        borderColor: [
+                             'rgba(59, 130, 246, 1)',
+                            'rgba(22, 163, 74, 1)',
+                            'rgba(249, 115, 22, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: false,
+                            text: 'Syllabus Weightage'
+                        }
+                    }
+                }
+            });
+
+            // Answer Toggles
+            const answerToggles = document.querySelectorAll('.toggle-answer');
+            answerToggles.forEach(button => {
+                button.addEventListener('click', function() {
+                    const answerDiv = this.nextElementSibling;
+                    if (answerDiv && answerDiv.classList.contains('answer')) {
+                        answerDiv.classList.toggle('hidden');
+                        this.textContent = answerDiv.classList.contains('hidden') ? 'Show Answer' : 'Hide Answer';
+                    }
+                });
+            });
+
+        });
+    </script>
+</body>
+</html>
